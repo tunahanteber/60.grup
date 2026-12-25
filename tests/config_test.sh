@@ -70,4 +70,76 @@ reject 'Tamsayı taşması' 'pozitif' < <(sed 's/C3:2/C3:99999999999999999999/' 
 reject 'Eksik toplam süre' 'Toplam süre eksik' < <(sed '/^t:/d' "$sample")
 reject 'Bozuk bağlantı' 'hedefi geçersiz' < <(sed 's/B>C3>A/B>C3>A>B/' "$sample")
 reject 'Bilinmeyen satır' 'Bilinmeyen' < <(cat "$sample"; echo 'hatalı')
+# Akış uyarıları bilinçli bekleme deneylerini engellememeli.
+check_flow() {
+    cat > "$tmp/flow"
+    "$program" --check "$tmp/flow" > "$tmp/out" 2> "$tmp/warnings"
+    grep -Fxq 'Yapılandırma geçerli.' "$tmp/out"
+}
+
+check_flow <<'CFG'
+A[1]
+B[1]
+t:1
+P1>A
+B>C1
+B>C2
+P1:1
+C1:1
+C2:1
+CFG
+grep -Fq 'A tamponunu okuyan tüketici yok' "$tmp/warnings"
+grep -Fq 'B tamponuna üreticiden veri yolu yok' "$tmp/warnings"
+test "$(wc -l < "$tmp/warnings")" -eq 2
+passed 'Ayrık akışta okuru olmayan A ve kaynaksız B'
+
+# Okuyucu ve yazıcı bulunması, ilk öğenin döngüye gireceğini garanti etmez.
+check_flow <<'CFG'
+A[1]
+B[1]
+t:1
+A>C1>B
+B>C2>A
+A>C3
+C1:1
+C2:1
+C3:1
+CFG
+grep -Fq 'A tamponuna üreticiden veri yolu yok' "$tmp/warnings"
+grep -Fq 'B tamponuna üreticiden veri yolu yok' "$tmp/warnings"
+passed 'Üreticisi olmayan boş aktarım döngüsü'
+
+# Bağlantılar ters sırada verilse bile A üzerinden B ve C beslenir.
+check_flow <<'CFG'
+A[1]
+B[1]
+C[1]
+t:1
+C>C3
+B>C2>C
+A>C1>B
+P1>A
+B>C4>A
+P1:1
+C1:1
+C2:1
+C3:1
+C4:1
+CFG
+test ! -s "$tmp/warnings"
+passed 'Beslenen döngü ve çok aşamalı aktarımda yanlış uyarı yok'
+
+check_flow <<'CFG'
+A[1]
+t:1
+P1>A
+P2>A
+P3>A
+P1:1
+P2:1
+P3:1
+CFG
+grep -Fq 'A tamponunu okuyan tüketici yok' "$tmp/warnings"
+test "$(wc -l < "$tmp/warnings")" -eq 1
+passed 'Yalnızca üreticiler varsa tampon başına tek uyarı'
 printf '%d test geçti.\n' "$count"

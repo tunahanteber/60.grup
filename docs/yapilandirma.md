@@ -37,3 +37,15 @@ Bu sürümde tampon adları A–Z arası tek büyük harftir. P ve C harflerinde
 ## Elle kontrol
 
 Örnek dosyanın bir kopyasında B>C3>A satırını B>C3>Z olarak değiştirin. Z tanımlanmadığı için denetim C3'ün satırını bildirmelidir. Z için bir kapasite eklerseniz hata kalkar. Bu kontrol, akışın çalışma zamanında ilerleyeceğini garanti etmez.
+
+## Veri akışı uyarıları
+
+Tamponlar boş başlar. P1 yalnızca A'ya yazıyor ve bütün tüketiciler B'den
+okuyorsa dosyanın biçimi geçerlidir. Ancak B'ye veri ulaşmaz ve A dolduğunda
+P1 bekler. Program bu iki durumu standart hata akışına ayrı ayrı yazar.
+Uyarılar, özellikle beklemeyi sınamak için kurulan senaryoları durdurmaz.
+
+Denetim aktarım yollarını da izler. Örneğin P1>A, A>C1>B ve B>C2 bağlantıları
+varsa B'ye veri ulaşabilir. Kaynaksız bir aktarım döngüsü ise ilk öğeyi kendi
+kendine üretemez. Bu denetim çalışma sırasında hız, zamanlama veya karşılıklı
+kilit bekleme sorunları yaşanıp yaşanmayacağını belirlemez.

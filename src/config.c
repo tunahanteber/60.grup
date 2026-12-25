@@ -129,6 +129,46 @@ static const char *parse_line(Config *cfg, char *text, size_t line)
     return "Bilinmeyen satır biçimi.";
 }
 
+// Tamponlar boş başlar. Önce üreticilerin yazdığı tamponları işaretle.
+// Sonra erişilebilir her aktarımın hedefini ekle. En fazla 26 tampon
+// işaretlenebilir. Böylece döngülü bağlantılarda da tarama sona erer.
+static void warn_flow(const Config *cfg)
+{
+    bool reachable[BUFFER_COUNT] = {false};
+    bool has_reader[BUFFER_COUNT] = {false};
+    for (size_t i = 0; i < cfg->worker_count; ++i) {
+        const WorkerConfig *w = &cfg->workers[i];
+        if (w->kind == 'P')
+            reachable[w->output - 'A'] = true;
+        else
+            has_reader[w->input - 'A'] = true;
+    }
+
+    bool changed;
+    do {
+        changed = false;
+        for (size_t i = 0; i < cfg->worker_count; ++i) {
+            const WorkerConfig *w = &cfg->workers[i];
+            if (w->input && w->output && reachable[w->input - 'A'] &&
+                !reachable[w->output - 'A']) {
+                reachable[w->output - 'A'] = true;
+                changed = true;
+            }
+        }
+    } while (changed);
+
+    // Test amacıyla dolu veya boş bırakılan tamponlara da izin ver.
+    // Bu denetim yalnızca bağlantıları inceler, mutex kilitlenmesi bildirmez.
+    for (int i = 0; i < BUFFER_COUNT; ++i) {
+        if (has_reader[i] && !reachable[i])
+            fprintf(stderr, "Uyarı: %c tamponuna üreticiden veri yolu yok. "
+                    "Bu tampondan okuyanlar veri alamaz.\n", 'A' + i);
+        if (reachable[i] && !has_reader[i])
+            fprintf(stderr, "Uyarı: %c tamponunu okuyan tüketici yok. "
+                    "Tampon dolarsa yazanlar bekler.\n", 'A' + i);
+    }
+}
+
 // Tüm tanımları okuduktan sonra denetle. Böylece satır sırası sonucu değiştirmez.
 static bool validate(const Config *cfg)
 {
@@ -155,6 +195,7 @@ static bool validate(const Config *cfg)
         fprintf(stderr, "En az 3 iş parçacığı gerekli.\n");
         return false;
     }
+    warn_flow(cfg);
     return true;
 }
 

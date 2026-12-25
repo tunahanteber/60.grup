@@ -1,0 +1,12 @@
+# Derleme çıktıları ve yerel geliştirme ayarları
+/build/
+/simulator
+*.o
+*.d
+.vscode/
+*.swp
+*~
+# Kişisel ayarlar ve yerel arşivler
+.env
+*.zip
+*:Zone.Identifier

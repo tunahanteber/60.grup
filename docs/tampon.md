@@ -5,11 +5,10 @@
 Ubuntu veya WSL içinde, depo kökünde çalıştırın.
 
 ```bash
-make clean && make && make test
-bash tests/tampon_test.sh
+make test
 ```
 
-İlk komut yapılandırma denetimlerini, ikinci komut altı tampon testini çalıştırır. Test programı build/tampon_test altında oluşur. Betik, asılı kalan bir testi 20 saniye sonra durdurur. Bu süre deney süresi değildir. Beş performans deneyi ayrı ayrı 60 saniye çalıştırılacaktır.
+`make test` tüm test gruplarını çalıştırır. Yalnızca altı tampon testini çalıştırmak için `bash tests/tampon_test.sh` komutunu kullanın. Test programı `build/tampon_test` altında oluşur. Betik, asılı kalan bir testi 20 saniye sonra durdurur. `make deney` ile başlatılan beş performans deneyinin her biri 60 saniye sürer.
 
 ## Bir öğenin yolu
 

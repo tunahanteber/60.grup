@@ -1,0 +1,29 @@
+
+name: Linux Derleme ve Test
+
+on:
+  push:
+    branches:
+      - feat/izleme
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Projeyi indir
+        uses: actions/checkout@v4
+
+      - name: Derleme
+        run: make clean && make
+
+      - name: Yapilandirma testleri
+        run: make test
+
+      - name: Tampon testleri
+        run: bash tests/tampon_test.sh
+
+      - name: Izleme testleri
+        run: bash tests/izleme_test.sh

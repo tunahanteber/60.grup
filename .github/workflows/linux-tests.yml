@@ -27,3 +27,30 @@ jobs:
 
       - name: Izleme testleri
         run: bash tests/izleme_test.sh
+
+      - name: Kisa calisma kontrolu
+        run: bash tests/deneyleri_calistir.sh --quick
+
+  tam_deneyler:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+
+    steps:
+      - name: Projeyi indir
+        uses: actions/checkout@v4
+
+      - name: Derleme
+        run: make clean && make
+
+      - name: Bes deneyi calistir
+        run: bash tests/deneyleri_calistir.sh
+
+      - name: Deney sonuclarini sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: grup60-deney-sonuclari
+          path: logs/
+          if-no-files-found: warn
+          retention-days: 7

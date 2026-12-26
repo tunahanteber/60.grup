@@ -5,12 +5,10 @@
 Proje kökünde çalıştırın.
 
 ```bash
-make clean && make && make test
-bash tests/tampon_test.sh
-bash tests/izleme_test.sh
+make test
 ```
 
-İzleme betiği iki birim testi ile beş kısa senaryo çalıştırır. Önce üç çalışanlı bir döngüyü ve döngü dışından gelen bir isteği ayırt eder. İkinci test, bilinen sayılarla ölçüm formüllerini doğrular. Sonraki testler yapılandırmaları okuyup gerçek tampon ve iş parçacıklarını 300 veya 500 ms çalıştırır. Süre bitince koşullarda bekleyen çalışanlar dahil herkesin kapanması, sayaçlar, günlük ve kilit sahipliği denetlenir.
+`make test` yapılandırma ve tampon testlerinden sonra `tests/izleme_birim_test.sh` ile dört birim testi çalıştırır. Son olarak `tests/izleme_test.sh` iki ek birim testi ile beş kısa senaryo çalıştırır. Önce üç çalışanlı bir döngüyü ve döngü dışından gelen bir isteği ayırt eder. İkinci test, bilinen sayılarla ölçüm formüllerini doğrular. Sonraki testler yapılandırmaları okuyup gerçek tampon ve iş parçacıklarını 300 veya 500 ms çalıştırır. Süre bitince koşullarda bekleyen çalışanlar dahil herkesin kapanması, sayaçlar, günlük ve kilit sahipliği denetlenir.
 
 Deney 3 sırasında **KİLİTLENME** yazması beklenir. Döngü C1 veya C2 ile başlayabilir. Testin sonunda **7 izleme testi geçti.** yazmalıdır. Bu testlerin kısa süreleri performans raporunda kullanılmaz. Teslim deneyleri ayrı ayrı 60 saniye sürer.
 
